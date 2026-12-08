@@ -1,0 +1,45 @@
+---
+- hosts: webservers
+  become: true
+
+  vars:
+    users:
+      - name: jaime
+        email: jaime@example.com
+        shell: /bin/bash
+
+      - name: sansa
+        email: sansa@example.com
+        shell: /bin/bash
+
+      - name: robert
+        email: robert@example.com
+        shell: /bin/bash
+
+      - name: jon
+        email: jon@example.com
+        shell: /bin/bash
+
+  tasks:
+    - name: Install Git
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        create_home: true
+        state: present
+      loop: "{{ users }}"
+
+    - name: Create Git configs
+      ansible.builtin.template:
+        src: gitconfig.j2
+        dest: "/home/{{ item.name }}/.gitconfig"
+        owner: "{{ item.name }}"
+        mode: '0644'
+      loop: "{{ users }}"
